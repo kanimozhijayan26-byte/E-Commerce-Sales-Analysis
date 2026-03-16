@@ -1,0 +1,226 @@
+# ============================================
+# ECOMMERCE SALES ANALYSIS PROJECT
+# ============================================
+
+import pandas as pd
+import os
+
+# 1. FILE PATH
+
+file_path = ("C:\\Users\\HP\\Desktop\\kani\\ecommerce_sales_data.csv")
+
+# check file exists
+if not os.path.exists(file_path):
+    print("Dataset file not found")
+    exit()
+
+# 2. LOAD DATA
+
+df = pd.read_csv(file_path)
+
+print("---Dataset Loaded Successfully---")
+print(df.head())
+
+# 3. DATA CLEANING
+
+# convert date column
+df["Order Date"] = pd.to_datetime(df["Order Date"])
+
+# remove duplicates
+df = df.drop_duplicates()
+
+# check missing values
+missing = df.isnull().sum()
+
+# save missing report
+with open("missing_report.txt","w") as f:
+    f.write("Missing Values Report\n")
+    f.write(str(missing))
+
+# 4. BASIC INFORMATION
+
+print("\n---Dataset Info---")
+print(df.info())
+
+print("\nStatistical Summary")
+print(df.describe())
+
+# 5. TOTAL SALES
+
+total_sales = df["Sales"].sum()
+
+print("\nTotal Sales:", total_sales)
+
+with open("sales_summary.txt","w") as f:
+    f.write(f"Total Sales: {total_sales}\n")
+
+# 6. TOTAL PROFIT
+
+total_profit = df["Profit"].sum()
+
+print("Total Profit:", total_profit)
+
+with open("sales_summary.txt","a") as f:
+    f.write(f"Total Profit: {total_profit}\n")
+
+# 7. TOTAL QUANTITY SOLD
+
+total_quantity = df["Quantity"].sum()
+
+print("Total Quantity Sold:", total_quantity)
+
+with open("sales_summary.txt","a") as f:
+    f.write(f"Total Quantity Sold: {total_quantity}\n")
+
+# 8. SALES BY PRODUCT
+
+sales_product = df.groupby("Product Name")["Sales"].sum()
+
+print("\n---Sales by Product---")
+print(sales_product)
+
+sales_product.to_csv("sales_by_product.csv")
+
+# 9. PROFIT BY PRODUCT
+
+profit_product = df.groupby("Product Name")["Profit"].sum()
+
+print("\nProfit by Product")
+print(profit_product)
+
+profit_product.to_csv("profit_by_product.csv")
+
+# 10. SALES BY CATEGORY
+
+sales_category = df.groupby("Category")["Sales"].sum()
+
+print("\n---Sales by Category---")
+print(sales_category)
+
+sales_category.to_csv("sales_by_category.csv")
+
+# 11. PROFIT BY CATEGORY
+
+profit_category = df.groupby("Category")["Profit"].sum()
+
+print("\n---Profit by Category---")
+print(profit_category)
+
+profit_category.to_csv("profit_by_category.csv")
+
+# 12. SALES BY REGION
+
+sales_region = df.groupby("Region")["Sales"].sum()
+
+print("\n---Sales by Region---")
+print(sales_region)
+
+sales_region.to_csv("sales_by_region.csv")
+
+# 13. PROFIT BY REGION
+
+profit_region = df.groupby("Region")["Profit"].sum()
+
+print("\n---Profit by Region---")
+print(profit_region)
+
+profit_region.to_csv("profit_by_region.csv")
+
+# 14. TOP 10 PRODUCTS BY SALES
+
+top_sales_products = sales_product.sort_values(ascending=False).head(10)
+
+print("\n---Top 10 Products by Sales---")
+print(top_sales_products)
+
+top_sales_products.to_csv("top_sales_products.csv")
+
+# 15. TOP 10 PRODUCTS BY PROFIT
+
+top_profit_products = profit_product.sort_values(ascending=False).head(10)
+
+print("\n---Top 10 Products by Profit---")
+print(top_profit_products)
+
+top_profit_products.to_csv("top_profit_products.csv")
+
+# 16. MONTHLY SALES ANALYSIS
+
+df["Month"] = df["Order Date"].dt.month
+
+monthly_sales = df.groupby("Month")["Sales"].sum()
+
+print("\n---Monthly Sales---")
+print(monthly_sales)
+
+monthly_sales.to_csv("monthly_sales.csv")
+
+# 17. MONTHLY PROFIT
+
+monthly_profit = df.groupby("Month")["Profit"].sum()
+
+print("\n---Monthly Profit---")
+print(monthly_profit)
+
+monthly_profit.to_csv("monthly_profit.csv")
+
+# 18. CATEGORY SALES BY REGION
+
+pivot_table = pd.pivot_table(
+    df,
+    values="Sales",
+    index="Region",
+    columns="Category",
+    aggfunc="sum"
+)
+
+print("\n---Sales Pivot Table---")
+print(pivot_table)
+
+pivot_table.to_csv("pivot_sales_region_category.csv")
+
+# 19. AVERAGE SALES PER ORDER
+
+avg_sales = df["Sales"].mean()
+
+print("\nAverage Sales per Order:", avg_sales)
+
+with open("sales_summary.txt","a") as f:
+    f.write(f"Average Sales per Order: {avg_sales}\n")
+
+# 20. AVERAGE PROFIT PER ORDER
+
+avg_profit = df["Profit"].mean()
+
+print("Average Profit per Order:", avg_profit)
+
+with open("sales_summary.txt","a") as f:
+    f.write(f"Average Profit per Order: {avg_profit}\n")
+
+# 21. BEST SALES REGION
+
+best_region = sales_region.idxmax()
+
+print("\nBest Sales Region:", best_region)
+
+with open("sales_summary.txt","a") as f:
+    f.write(f"Best Sales Region: {best_region}\n")
+
+# 22. BEST PROFIT REGION
+
+best_profit_region = profit_region.idxmax()
+
+print("Best Profit Region:", best_profit_region)
+
+with open("sales_summary.txt","a") as f:
+    f.write(f"Best Profit Region: {best_profit_region}\n")
+
+# 23. SAVE CLEAN DATA
+
+df.to_csv("cleaned_ecommerce_data.csv", index=False)
+
+print("\n---Cleaned dataset saved---")
+
+# 24. PROJECT COMPLETED
+
+print("\n-----Ecommerce Sales Analysis Completed Successfully-----")
